@@ -100,3 +100,44 @@ dialog::backdrop{background:#000a}
   button{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== HUD layer ===== */
+:root{--grid:rgba(34,211,238,.05);--glow:rgba(34,211,238,.4);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{--grid:rgba(14,116,144,.07);--glow:rgba(14,116,144,.25)}
+body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+h2{font:600 .76rem var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--cyan)}
+h2::before{content:"";display:inline-block;width:6px;height:6px;background:var(--cyan);margin-right:8px;vertical-align:1px}
+dialog h2::before{display:none}
+.card{position:relative;border-radius:6px;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),var(--glow),transparent 70%)}
+.card:hover::before{opacity:.16}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(var(--cyan),var(--cyan)) top left/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) top left/2px 16px no-repeat,
+  linear-gradient(var(--cyan),var(--cyan)) bottom right/16px 2px no-repeat,linear-gradient(var(--cyan),var(--cyan)) bottom right/2px 16px no-repeat}
+.stat>span:first-child{font:.68rem var(--mono);text-transform:uppercase;letter-spacing:.1em}
+.stat b{font-family:var(--mono)}
+.count b{text-shadow:0 0 22px var(--glow)}
+.tag-line{font:.68rem var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
+#sidebar .brand{font-family:var(--mono);letter-spacing:.08em}
+#sidebar .brand .lbl::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+#sidebar a.active{box-shadow:inset 3px 0 var(--cyan),0 0 22px -10px var(--cyan)}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes scan{from{top:-80px}to{top:100%}}
+.hud{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;font:.7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-left:3px solid var(--cyan);background:var(--panel);padding:6px 12px;margin-bottom:14px}
+.hud b{color:var(--text);font-weight:600}.hud .ok,.hud .ok b{color:var(--green)}.hud .warn,.hud .warn b{color:var(--amber)}.hud .clk{margin-left:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px) minmax(0,1fr);gap:18px;align-items:center;padding:18px}
+.hero .scan{position:absolute;left:0;right:0;height:80px;top:-80px;background:linear-gradient(180deg,transparent,var(--glow),transparent);opacity:.1;animation:scan 7s linear infinite;pointer-events:none}
+.hero-core{min-width:0}
+#core{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.ready b{font:700 2.8rem/1.1 var(--mono);color:var(--green);text-shadow:0 0 22px rgba(52,211,153,.35)}
+a.ring-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 8px;margin-top:6px;border:1px solid var(--line);border-radius:4px;color:var(--text);text-decoration:none;font:.8rem var(--mono);transition:border-color .2s,transform .2s}
+a.ring-row:hover{border-color:var(--cyan);transform:translateX(3px)}
+a.ring-row i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:2px;vertical-align:-1px}
+.log{display:grid;grid-template-columns:64px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem;overflow-wrap:anywhere}
+.log:last-child{border-bottom:0}
+.grid>.card,.hero,.hud,.stats>.card{animation:rise .5s both}
+.grid>.card:nth-child(2),.stats>.card:nth-child(2){animation-delay:.06s}.grid>.card:nth-child(3),.stats>.card:nth-child(3){animation-delay:.12s}
+.grid>.card:nth-child(4),.stats>.card:nth-child(4){animation-delay:.18s}.grid>.card:nth-child(n+5),.stats>.card:nth-child(n+5){animation-delay:.24s}
+@media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}.hero-core{order:-1;max-width:460px;width:100%;margin:0 auto}}
+@media(max-width:760px){.hud .hide-s{display:none}.hud .clk{margin-left:0}.ready b{font-size:2.2rem}}

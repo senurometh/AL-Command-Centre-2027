@@ -58,7 +58,7 @@ Only the app's code is published. Your study data stays inside your browser and 
 - Timetable edits apply to weeks not yet created. Use "Reset week" to apply them to an existing week.
 
 ## Files
-`index.html` shell · `style.css` themes and layout · `db.js` IndexedDB and backup validation · `logic.js` calculations · `charts.js` SVG charts · `script.js` core, forms, saving, reminders · `views.js` the twelve sections · `service-worker.js` offline cache · `manifest.json` install details · `assets/` icons
+`index.html` shell · `style.css` themes and layout · `db.js` IndexedDB and backup validation · `logic.js` calculations · `charts.js` SVG charts · `script.js` core, forms, saving, reminders · `core.js` animated neural core · `views.js` the twelve sections · `service-worker.js` offline cache · `manifest.json` install details · `assets/` icons
 
 **Changed from the brief:** charts are drawn by the included `charts.js` instead of Chart.js, so there is nothing to download. `logic.js` and `views.js` are additional files to keep the code readable.
 

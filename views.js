@@ -289,8 +289,15 @@
     const list = chaptersOf(s.id);
     return list.find(c => c.id === s.currentChapter) || list.find(c => ['learning', 'practising'].includes(L.status(c, C()))) || null;
   };
+  const coreData = () => ({ overall: L.overall(D().chapters, C().subjects), subjects: prioritySubjects().map(x => ({ id: x.id, name: x.name, pct: L.syllabus(chaptersOf(x.id)) })) });
+  const activity = () => [
+    ...D().tasks.filter(t => t.status === 'completed').map(t => ({ date: t.date, icon: '✓', text: `Task completed: ${t.title}` })),
+    ...D().sessions.filter(s => s.status === 'completed' || s.status === 'partial').map(s => ({ date: s.date, icon: '▣', text: `${s.status === 'partial' ? 'Partly completed' : 'Completed'}: ${s.title} · ${hrs(s.actualMin)}` })),
+    ...D().papers.map(p => ({ date: p.date, icon: '✎', text: `Paper: ${p.name} · ${L.paperPct(p)}%` })),
+  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   views.dashboard = {
     tick,
+    after: () => { const el = $('#core'); if (el) Core.mount(el, coreData()); },
     html: () => {
       const now = L.today(), ws = L.weekStart(now), lg = log(), month = now.slice(0, 7);
       const monthMin = L.sum(lg.filter(e => e.date.slice(0, 7) === month && e.date <= now), e => e.min);
@@ -304,9 +311,16 @@
       const upcoming = D().sessions.filter(s => s.date > now && s.status === 'planned').sort(bySession).slice(0, 5);
       const overdue = D().tasks.filter(t => L.isOverdue(t));
       const overall = L.overall(D().chapters, C().subjects), m = currentMilestone(), q = dailyQuote();
-      return h`<div class="head"><h1>Mission status</h1><span class="muted" id="clock">${new Date().toLocaleString('en-GB')}</span></div>
-        <section class="card">${countdown()}<div class="row between"><span><b>${prepWeek()}</b></span><span>${m ? h`${m.start > now ? 'Next milestone' : 'Milestone'}: <a href="#/countdown">${m.title}</a> · ${m.description}` : 'No current milestone'}</span></div>
-          <h3>Overall preparation progress: ${overall === null ? 'no chapters added yet' : overall + '%'}</h3>${bar(overall)}</section>
+const ringColors = ['var(--cyan)', 'var(--blue)', 'var(--violet)'], subs = prioritySubjects();
+      const coreLabel = `Neural core. Overall syllabus completion ${overall === null ? 'not started' : overall + ' percent'}. ` + subs.map(x => `${x.name} ${L.syllabus(chaptersOf(x.id)) ?? 0} percent`).join(', ') + '.';
+      return h`<div class="head"><h1>Mission status</h1></div>
+        <section class="card hero"><div class="scan" aria-hidden="true"></div>
+          <div><div class="tag-line">Time to examination</div>${countdown()}<p class="small muted">${prepWeek()}</p>
+            <p class="small">${m ? h`${m.start > now ? 'Next milestone' : 'Milestone'}: <a href="#/countdown">${m.title}</a> · ${m.description}` : 'No current milestone'}</p></div>
+          <div class="hero-core"><canvas id="core" role="img" aria-label="${coreLabel}"></canvas></div>
+          <div><div class="tag-line">Overall readiness</div><div class="ready"><b>${overall === null ? '—' : overall + '%'}</b></div>${bar(overall, overall === 100)}
+            <p class="small muted">${overall === null ? 'Add chapters to light up the core.' : 'Lit nodes are your completed syllabus share. Hover a ring for its subject and click to open it.'}</p>
+            ${subs.map((x, i) => { const p = L.syllabus(chaptersOf(x.id)); return h`<a class="ring-row" href="#/${x.id}"><span><i style="background:${ringColors[i]}"></i>${x.name}</span><b>${p === null ? '—' : p + '%'}</b></a>`; })}</div></section>
         <div class="grid stats">${stat('Study this week', hrs(L.minutes(lg, ws, L.addDays(ws, 6))))}${stat('Study this month', hrs(monthMin))}${stat('Daily average', hrs(dailyAvg), 'since preparation began')}
           ${stat('Completed tasks', D().tasks.filter(t => t.status === 'completed').length)}${stat('Pending tasks', D().tasks.filter(L.isOpen).length)}${stat('Weekly productivity', week.productivity === null ? '—' : week.productivity + '%')}
           ${stat('Study streak', L.streak(lg, D().tasks) + ' d')}${stat('Papers attempted', D().papers.length)}</div>
@@ -320,6 +334,7 @@
           ${card(`Today's missions · ${p === null ? 'no tasks' : p + '% complete'}`, [bar(p, p >= 85), todays.length ? todays.map(taskRow) : empty('No tasks set for today.'), btn('taskAdd', '+ Task', now, 'primary')])}
           ${card('Upcoming sessions', upcoming.length ? upcoming.map(sessionRow) : empty('No upcoming sessions scheduled. Open the planner to add next week.'))}
           ${card(`Overdue tasks (${overdue.length})`, overdue.length ? [overdue.slice(0, 5).map(taskRow), h`<a href="#/missions">Open Daily Missions</a>`] : empty('Nothing overdue.'))}
+          ${card('Mission log', activity().length ? activity().map(x => h`<div class="log"><span class="muted">${short(x.date)}</span><span>${x.icon} ${x.text}</span></div>`) : empty('No activity yet. Complete a task or record a session.'))}
         </div>
         ${C().showQuote && q ? h`<section class="card"><p class="quote">“${q.text}”</p><span class="small muted">${q.category}</span></section>` : ''}
         ${!C().lastBackup || L.diffDays(C().lastBackup.slice(0, 10), now) >= 7 ? h`<p class="small muted">Backup: ${C().lastBackup ? 'last made ' + L.fmt(C().lastBackup.slice(0, 10)) : 'none yet'}. <a href="#/settings">Export one</a> weekly.</p>` : ''}`;

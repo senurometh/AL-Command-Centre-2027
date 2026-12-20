@@ -176,12 +176,20 @@ const App = (() => {
     if (view.before) await view.before();
     if (seq !== renderSeq) return;
     const y = window.scrollY, focused = document.activeElement && document.activeElement.dataset.filter;
-    main.innerHTML = view.html().s;
+    main.innerHTML = hud().s + view.html().s;
     if (view.after) view.after(main);
     window.scrollTo(0, y);
     if (focused) { const f = main.querySelector(`[data-filter="${focused}"]`); if (f) { f.focus(); if (f.type === 'search') f.setSelectionRange(f.value.length, f.value.length); } }
     document.title = SECTIONS.find(s => s[0] === name)[1] + ' · A/L Command Centre';
   }
+
+  const hud = () => {
+    const d = state.data, b = state.cfg.lastBackup, days = b ? L.diffDays(L.iso(new Date(b)), L.today()) : null;
+    const logged = d.tasks.length + d.chapters.length + d.papers.length + d.sessions.filter(s => s.status !== 'planned').length;
+    return h`<div class="hud"><span class="ok">● System online</span><span class="hide-s">Storage <b>Local · auto-save</b></span><span class="hide-s">Logged <b>${logged}</b></span>
+      <span class="${b && days < 8 ? 'ok' : 'warn'}">Backup <b>${b ? (days <= 0 ? 'today' : days + ' d ago') : 'none yet'}</b></span><span class="clk"><b id="hudclock">${clockText()}</b></span></div>`;
+  };
+  const clockText = () => new Date().toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   const actions = {
     collapse() { document.body.classList.toggle('collapsed'); localStorage.setItem('alcc-collapsed', document.body.classList.contains('collapsed') ? '1' : ''); render(); },
@@ -261,6 +269,10 @@ const App = (() => {
     document.addEventListener('input', e => {
       if (e.target.dataset.filter && e.target.type === 'search') { state.ui[e.target.dataset.filter] = e.target.value; render(); }
     });
+    document.addEventListener('pointermove', e => {
+      const c = e.target.closest && e.target.closest('.card');
+      if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+    }, { passive: true });
     window.addEventListener('hashchange', () => { document.body.classList.remove('drawer'); window.scrollTo(0, 0); render(); });
     let width = window.innerWidth, timer;
     window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (window.innerWidth !== width) { width = window.innerWidth; render(); } }, 200); });
@@ -269,6 +281,7 @@ const App = (() => {
     let day = L.today();
     setInterval(async () => {
       if (views[route()].tick) views[route()].tick();
+      const hc = $('#hudclock'); if (hc) hc.textContent = clockText();
       if (L.today() !== day && !$('#modal').open) { day = L.today(); await ensurePastWeeks(); render(); }
     }, 1000);
     setInterval(checkReminders, 30000);

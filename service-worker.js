@@ -1,6 +1,6 @@
 /* Offline support. Change VERSION whenever any file changes so devices pick up the update. */
-const VERSION = 'alcc-v1';
-const FILES = ['./', 'index.html', 'style.css', 'db.js', 'logic.js', 'charts.js', 'script.js', 'views.js', 'manifest.json', 'assets/icon-192.png', 'assets/icon-512.png'];
+const VERSION = 'alcc-v2';
+const FILES = ['./', 'index.html', 'style.css', 'db.js', 'logic.js', 'charts.js', 'core.js', 'script.js', 'views.js', 'manifest.json', 'assets/icon-192.png', 'assets/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('alcc-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
